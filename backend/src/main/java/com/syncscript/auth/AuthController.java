@@ -1,17 +1,20 @@
 package com.syncscript.auth;
 
-import com.syncscript.auth.AuthDtos.AuthResponse;
-import com.syncscript.auth.AuthDtos.LoginRequest;
-import com.syncscript.auth.AuthDtos.RegisterRequest;
-import com.syncscript.auth.AuthDtos.TokenRefreshRequest;
-import com.syncscript.common.security.CurrentUser;
-import jakarta.validation.Valid;
 import java.util.Map;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.syncscript.auth.AuthDtos.AuthResponse;
+import com.syncscript.auth.AuthDtos.LoginRequest;
+import com.syncscript.auth.AuthDtos.RegisterRequest;
+import com.syncscript.auth.AuthDtos.TokenRefreshRequest;
+import com.syncscript.common.security.CurrentUser;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/auth")

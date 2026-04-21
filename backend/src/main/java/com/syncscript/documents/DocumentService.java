@@ -1,10 +1,17 @@
 package com.syncscript.documents;
 
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.syncscript.common.audit.AuditService;
-import com.syncscript.common.utils.PlainTextExtractor;
 import com.syncscript.collaboration.CollaborationDtos.TextOperation;
 import com.syncscript.collaboration.OperationalTransformService;
+import com.syncscript.common.audit.AuditService;
+import com.syncscript.common.utils.PlainTextExtractor;
 import com.syncscript.sharing.DocumentShare;
 import com.syncscript.sharing.DocumentShareRepository;
 import com.syncscript.sharing.SharePermission;
@@ -12,11 +19,6 @@ import com.syncscript.versioning.DocumentSnapshot;
 import com.syncscript.versioning.DocumentSnapshotRepository;
 import com.syncscript.workspaces.Workspace;
 import com.syncscript.workspaces.WorkspaceRepository;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class DocumentService {

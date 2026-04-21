@@ -1,14 +1,9 @@
 package com.syncscript.folders;
 
-import com.syncscript.common.audit.AuditService;
-import com.syncscript.common.security.CurrentUser;
-import com.syncscript.workspaces.Workspace;
-import com.syncscript.workspaces.WorkspaceRepository;
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,6 +12,14 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.syncscript.common.audit.AuditService;
+import com.syncscript.common.security.CurrentUser;
+import com.syncscript.workspaces.Workspace;
+import com.syncscript.workspaces.WorkspaceRepository;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 
 @RestController
 @RequestMapping("/api/folders")

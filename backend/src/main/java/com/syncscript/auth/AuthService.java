@@ -1,5 +1,17 @@
 package com.syncscript.auth;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.HexFormat;
+import java.util.Map;
+import java.util.UUID;
+
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.syncscript.auth.AuthDtos.AuthResponse;
 import com.syncscript.auth.AuthDtos.LoginRequest;
 import com.syncscript.auth.AuthDtos.RegisterRequest;
@@ -8,18 +20,8 @@ import com.syncscript.common.security.JwtService;
 import com.syncscript.users.GlobalRole;
 import com.syncscript.users.User;
 import com.syncscript.users.UserRepository;
+
 import io.jsonwebtoken.Claims;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
-import java.util.HexFormat;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class AuthService {
