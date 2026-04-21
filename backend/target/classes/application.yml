@@ -1,0 +1,34 @@
+spring:
+  application:
+    name: syncscript-backend
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/syncscript}
+    username: ${DB_USERNAME:syncscript}
+    password: ${DB_PASSWORD:syncscript}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+    open-in-view: false
+  flyway:
+    enabled: true
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+server:
+  port: 8080
+
+logging:
+  level:
+    org.springframework.security: INFO
+
+app:
+  jwt:
+    issuer: syncscript
+    access-expiration-minutes: 15
+    refresh-expiration-days: 7
+    secret: ${JWT_SECRET:dev-secret-change-me-dev-secret-change-me}
