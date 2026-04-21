@@ -6,4 +6,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface DocumentOperationRepository extends JpaRepository<DocumentOperation, UUID> {
     List<DocumentOperation> findTop500ByDocumentIdOrderByResultingVersionDesc(UUID documentId);
+
+    List<DocumentOperation> findByDocumentIdAndResultingVersionGreaterThanOrderByResultingVersionAsc(UUID documentId, long version);
 }

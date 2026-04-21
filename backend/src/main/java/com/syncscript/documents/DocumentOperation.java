@@ -60,4 +60,28 @@ public class DocumentOperation {
     public void setOperationJson(String operationJson) {
         this.operationJson = operationJson;
     }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public UUID getDocumentId() {
+        return documentId;
+    }
+
+    public UUID getUserId() {
+        return userId;
+    }
+
+    public long getBaseVersion() {
+        return baseVersion;
+    }
+
+    public long getResultingVersion() {
+        return resultingVersion;
+    }
+
+    public String getOperationJson() {
+        return operationJson;
+    }
 }

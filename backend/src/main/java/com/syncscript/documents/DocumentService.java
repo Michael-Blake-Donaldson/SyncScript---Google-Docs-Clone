@@ -1,7 +1,10 @@
 package com.syncscript.documents;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.syncscript.common.audit.AuditService;
 import com.syncscript.common.utils.PlainTextExtractor;
+import com.syncscript.collaboration.CollaborationDtos.TextOperation;
+import com.syncscript.collaboration.OperationalTransformService;
 import com.syncscript.sharing.DocumentShare;
 import com.syncscript.sharing.DocumentShareRepository;
 import com.syncscript.sharing.SharePermission;
@@ -18,7 +21,12 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class DocumentService {
 
+    private static final int SNAPSHOT_INTERVAL = 20;
+
     public record DocumentPayload(UUID id, UUID workspaceId, UUID folderId, String title, String contentJson, long version) {
+    }
+
+    public record OperationApplyResult(DocumentPayload document, TextOperation appliedOperation, boolean transformed) {
     }
 
     private final DocumentRepository documentRepository;
@@ -28,6 +36,8 @@ public class DocumentService {
     private final DocumentShareRepository shareRepository;
     private final PlainTextExtractor plainTextExtractor;
     private final AuditService auditService;
+    private final OperationalTransformService operationalTransformService;
+    private final ObjectMapper objectMapper;
 
     public DocumentService(
             DocumentRepository documentRepository,
@@ -36,7 +46,9 @@ public class DocumentService {
             WorkspaceRepository workspaceRepository,
             DocumentShareRepository shareRepository,
             PlainTextExtractor plainTextExtractor,
-            AuditService auditService
+            AuditService auditService,
+            OperationalTransformService operationalTransformService,
+            ObjectMapper objectMapper
     ) {
         this.documentRepository = documentRepository;
         this.operationRepository = operationRepository;
@@ -45,6 +57,8 @@ public class DocumentService {
         this.shareRepository = shareRepository;
         this.plainTextExtractor = plainTextExtractor;
         this.auditService = auditService;
+        this.operationalTransformService = operationalTransformService;
+        this.objectMapper = objectMapper;
     }
 
     @Transactional
@@ -119,6 +133,44 @@ public class DocumentService {
         return snapshotRepository.findByDocumentIdOrderByVersionDesc(documentId);
     }
 
+    @Transactional
+    public OperationApplyResult applyOperation(UUID actorUserId, UUID documentId, long baseVersion, TextOperation operation) {
+        Document document = getWithAccess(actorUserId, documentId);
+        ensureEditPermission(actorUserId, document);
+
+        List<TextOperation> concurrentOperations = operationRepository
+                .findByDocumentIdAndResultingVersionGreaterThanOrderByResultingVersionAsc(documentId, baseVersion)
+                .stream()
+                .map(op -> parseOperation(op.getOperationJson()))
+                .toList();
+
+        OperationalTransformService.TransformResult transform = operationalTransformService.transform(operation, concurrentOperations);
+        TextOperation appliedOperation = transform.operation();
+
+        String updatedText = operationalTransformService.apply(document.getPlainText(), appliedOperation);
+        long nextVersion = document.getLastOperationVersion() + 1;
+
+        document.setPlainText(updatedText);
+        document.setContentJson(toSimpleContentJson(updatedText));
+        document.setLastOperationVersion(nextVersion);
+        Document saved = documentRepository.save(document);
+
+        DocumentOperation operationEntity = new DocumentOperation();
+        operationEntity.setDocumentId(documentId);
+        operationEntity.setUserId(actorUserId);
+        operationEntity.setBaseVersion(baseVersion);
+        operationEntity.setResultingVersion(nextVersion);
+        operationEntity.setOperationJson(writeOperation(appliedOperation));
+        operationRepository.save(operationEntity);
+
+        if (nextVersion % SNAPSHOT_INTERVAL == 0) {
+            createSnapshot(saved, actorUserId);
+        }
+
+        auditService.record(actorUserId, "DOCUMENT_OPERATION_APPLY", "DOCUMENT", documentId, Map.of("baseVersion", baseVersion, "resultingVersion", nextVersion));
+        return new OperationApplyResult(toPayload(saved), appliedOperation, transform.transformed());
+    }
+
     public Document getWithAccess(UUID actorUserId, UUID documentId) {
         Document doc = documentRepository.findById(documentId)
                 .orElseThrow(() -> new IllegalArgumentException("Document not found"));
@@ -174,5 +226,29 @@ public class DocumentService {
 
     private DocumentPayload toPayload(Document doc) {
         return new DocumentPayload(doc.getId(), doc.getWorkspaceId(), doc.getFolderId(), doc.getTitle(), doc.getContentJson(), doc.getLastOperationVersion());
+    }
+
+    private String writeOperation(TextOperation operation) {
+        try {
+            return objectMapper.writeValueAsString(operation);
+        } catch (Exception ex) {
+            throw new IllegalStateException("Failed to serialize operation", ex);
+        }
+    }
+
+    private TextOperation parseOperation(String operationJson) {
+        try {
+            return objectMapper.readValue(operationJson, TextOperation.class);
+        } catch (Exception ex) {
+            throw new IllegalStateException("Failed to deserialize operation", ex);
+        }
+    }
+
+    private String toSimpleContentJson(String plainText) {
+        try {
+            return objectMapper.writeValueAsString(Map.of("type", "doc", "content", plainText));
+        } catch (Exception ex) {
+            throw new IllegalStateException("Failed to build content JSON", ex);
+        }
     }
 }
