@@ -1,12 +1,14 @@
 package com.syncscript.common.security;
 
-import com.syncscript.users.GlobalRole;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
+
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
+
+import com.syncscript.users.GlobalRole;
 
 public class AuthUserPrincipal implements UserDetails {
 
